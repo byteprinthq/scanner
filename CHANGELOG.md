@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The profiler Paper itself brings (spark) is only a note, not a likely find: by its place and every byte of it. Another file under the same name is found as before
+
 ## 1.0.0
 
 - The test archive counts only when every word in it was recognised, also with version 1.3 of the program

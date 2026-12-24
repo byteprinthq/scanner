@@ -12,10 +12,19 @@ use ZipArchive;
 final class Inspector
 {
     /** The number of our rules. With a new one every file is read again. */
-    public const string VERSION = '3';
+    public const string VERSION = '4';
 
     /** Rules that can be switched off, in the order people see them. */
     public const array RULES = ['list', 'known', 'test', 'miner', 'stealer', 'hidden', 'loader', 'web_shell', 'shell', 'run', 'disguise', 'program', 'clamav', 'start', 'busy'];
+
+    /** Where Paper's bundled spark unpacks its profiler to, while the server runs. */
+    private const string PAPERS_PLACE = '~^/?plugins/spark/tmp/spark-[0-9a-f]+-libasyncProfiler\.so\.tmp$~';
+
+    /** The profiler in spark 1.10.191 as Paper brings it, for amd64 and aarch64 (SHA-256). A newer one is a finding until it is listed here. */
+    public const array PAPERS_PROFILER = [
+        '3c03ce90c8c34332480d14cb0a5b9eb380c0dbc0da915486b3348bcfaf026d61',
+        '387d881ea5569ac0d138e024144efecfed8b760031b156404a16fc5ee782c4b1',
+    ];
 
     /** One file inside an archive, and all of them together. */
     private const int PIECE = 8 * 1024 * 1024;
@@ -40,8 +49,9 @@ final class Inspector
     /**
      * @param  list<string>  $off  rules the owner switched off
      * @param  list<OwnRule>  $own
+     * @param  list<string>  $papers  SHA-256 sums of the files Paper itself unpacks
      */
-    public function __construct(private readonly array $off = [], private readonly array $own = []) {}
+    public function __construct(private readonly array $off = [], private readonly array $own = [], private readonly array $papers = self::PAPERS_PROFILER) {}
 
     /**
      * @param  string  $file  where it lies now
@@ -55,7 +65,7 @@ final class Inspector
         [$this->hits, $this->cut, $this->left, $this->until] = [[], false, self::ALL, microtime(true) + $seconds];
         $head = (string) file_get_contents($file, length: 8);
         if ($kind = self::program($head)) {
-            $this->isProgram($path, $kind, $java);
+            $this->isProgram($path, $kind, $java, preg_match(self::PAPERS_PLACE, $path) === 1 && in_array(hash_file('sha256', $file), $this->papers, true));
         }
         if (str_starts_with($head, "PK\x03\x04")) {
             $this->archive($file, '', $path, 0);
@@ -95,11 +105,12 @@ final class Inspector
         return array_any($this->own, fn (OwnRule $one): bool => $one->names($path));
     }
 
-    private function isProgram(string $path, string $kind, bool $java): void
+    private function isProgram(string $path, string $kind, bool $java, bool $papers): void
     {
         $what = $kind === 'ELF' ? 'Linux program (ELF)' : 'Windows program (MZ)';
         if (self::disguised($path, $kind === 'ELF' ? "\x7fELF" : "MZ\x90\x00")) {
-            $this->hit('disguise', 'likely', null, $what);
+            // Paper's own file, by its place and every byte of it: still shown, but only as a note.
+            $this->hit('disguise', $papers ? 'hint' : 'likely', null, $papers ? "$what, Paper's own spark profiler" : $what);
             // Libraries that plugins unpack belong to them.
         } elseif ($java && ! preg_match('/\.(so(\.\d+)*|dll|dylib|jnilib)$/i', $path)) {
             $this->hit('program', 'hint', null, $what);
