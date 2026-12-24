@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "games": "all",
+  "closing": "aside",
+  "limits": {
+    "check": { "type": "switch", "default": true }
+  }
+}

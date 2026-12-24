@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "kinds": [
+    {
+      "id": "found",
+      "group": "security",
+      "for": [
+        "person"
+      ],
+      "on": true,
+      "mail": true
+    }
+  ]
+}

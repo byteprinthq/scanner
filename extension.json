@@ -1,0 +1,21 @@
+{
+  "id": "scanner",
+  "name": "Scanner",
+  "version": "1.0.0",
+  "author": "Zrzur",
+  "license": "PolyForm-Perimeter-1.0.0",
+  "icon": "art/icon.png",
+  "description": "Finds harmful files on game servers early, says how sure it is and what to do.",
+  "provider": "Scanner\\ScannerProvider",
+  "autoload": { "Scanner\\": "php/" },
+  "requires": { "panel": "^2.0", "php": "^8.4", "sdk": "^2.0", "extensions": { "node": "^1.0" } },
+  "ui": {
+    "entry": "dist/client.js",
+    "mode": "native",
+    "prefix": "scanx",
+    "screens": [
+      { "id": "main", "area": "server", "path": "security", "when": { "runtime": true }, "permission": ["ext.scanner.view"], "nav": { "label": "Security", "icon": "scan-search", "order": 58 } },
+      { "id": "owner", "area": "admin", "path": "scanner", "nav": { "label": "Scanner", "icon": "scan-search", "order": 66 } }
+    ]
+  }
+}

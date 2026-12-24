@@ -1,0 +1,134 @@
+/* Classes start with scanx so they never touch the panel's. The colours are the panel's, so every theme fits. */
+
+/* The panel's quiet colour is hard to read on its cards. A part of the text colour in it reaches 4.5 to 1 in dark and in light. */
+.scanx-page, .scanx-dialog, .scanx-foot, .scanx-notice { --scanx-quiet: color-mix(in oklab, var(--muted-foreground) 22%, var(--foreground)); }
+
+.scanx-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; color: var(--foreground); }
+/* Room for buttons of others that float over the end of a page. */
+.scanx-page { padding-block-end: 4.5rem; }
+.scanx-page > *, .scanx-stack > * { min-inline-size: 0; }
+.scanx-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.scanx-panel, .scanx-section, .scanx-state { animation: scanx-rise 180ms ease-out; }
+@keyframes scanx-rise { from { opacity: 0; transform: translateY(4px); } }
+
+.scanx-page h1, .scanx-page h2, .scanx-page button, .scanx-page a, .scanx-dialog, .scanx-dialog button, .scanx-foot button, .scanx-heading { text-transform: none; letter-spacing: normal; }
+.scanx-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+.scanx-section > h2 { font-size: 1.0625rem; font-weight: 600; }
+.scanx-stack > .scanx-section + .scanx-section { margin-block-start: 1rem; }
+.scanx-about, .scanx-dialog { font-size: .875rem; line-height: 1.55; color: var(--scanx-quiet); }
+.scanx-about { max-inline-size: 70ch; }
+.scanx-help { font-size: .8125rem; line-height: 1.5; color: var(--scanx-quiet); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.scanx-name { font-size: .875rem; font-weight: 500; color: var(--foreground); overflow-wrap: anywhere; }
+.scanx-path { font-family: var(--font-mono, monospace); font-size: .8125rem; color: var(--scanx-quiet); overflow-wrap: anywhere; }
+.scanx-none { display: grid; justify-items: start; gap: 1rem; padding: 1.25rem; font-size: .875rem; }
+
+/* How sure a find is: a word, and a dot for the eye. */
+[data-level] { --scanx-dot: var(--muted-foreground); }
+[data-level='sure'] { --scanx-dot: var(--destructive); }
+[data-level='likely'] { --scanx-dot: var(--warning, #d39a2d); }
+[data-level='hint'] { --scanx-dot: var(--info, #5b8def); }
+[data-level='calm'] { --scanx-dot: var(--success, #3f9d64); }
+.scanx-dot { flex: none; display: inline-block; inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: var(--scanx-dot); }
+.scanx-level { display: inline-flex; align-items: center; gap: .5rem; font-size: .8125rem; white-space: nowrap; }
+.scanx-level b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.scanx-state { display: grid; gap: 1rem; padding: 1.25rem; }
+.scanx-state-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.scanx-state-words { display: grid; gap: .25rem; min-inline-size: 0; }
+.scanx-verdict { display: flex; align-items: center; gap: .625rem; font-size: 1.1875rem; font-weight: 600; }
+.scanx-facts { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.scanx-who { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+.scanx-small { display: grid; gap: .25rem; font-size: .8125rem; line-height: 1.5; color: var(--scanx-quiet); }
+.scanx-running { display: grid; gap: .5rem; font-size: .875rem; }
+.scanx-running > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+
+.scanx-list { min-inline-size: 0; border: 1px solid var(--border); border-radius: .625rem; background: var(--card); }
+.scanx-list > li + li { border-block-start: 1px solid var(--border); }
+.scanx-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.scanx-buttons > button { min-block-size: 2.5rem; }
+
+.scanx-find { display: grid; padding-inline: 1rem; }
+.scanx-find-top { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; align-items: center; gap: .25rem 1rem; min-block-size: 3rem; padding-block: .75rem .5rem; }
+.scanx-find-head { display: grid; gap: .125rem; min-inline-size: 0; }
+.scanx-find-head > bdi, .scanx-row bdi.scanx-path, .scanx-dialog > bdi { justify-self: start; }
+.scanx-find-more { display: grid; gap: .75rem; animation: scanx-rise 160ms ease-out; }
+.scanx-find-more[hidden] { display: none; }
+.scanx-refused { padding: .625rem .75rem; border: 1px solid var(--destructive); border-radius: .5rem; color: var(--foreground); }
+.scanx-find-body { display: grid; gap: .75rem; padding-block-end: .5rem; font-size: .875rem; line-height: 1.55; }
+.scanx-find-body > p { max-inline-size: 70ch; }
+.scanx-find-body dl { display: grid; gap: .5rem; }
+.scanx-find-body dl > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .125rem 1rem; }
+.scanx-find-body dt { color: var(--scanx-quiet); }
+.scanx-find-body dd { max-inline-size: 65ch; overflow-wrap: anywhere; }
+.scanx-find-body code { display: inline-block; max-inline-size: 100%; padding: .25rem .5rem; border: 1px solid var(--border); border-radius: .375rem; font-family: var(--font-mono, monospace); font-size: .8125rem; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.scanx-find > .scanx-buttons { padding-block-end: .75rem; }
+.scanx-find > .scanx-buttons:empty { display: none; }
+@media (min-width: 48rem) { .scanx-find-body, .scanx-find > .scanx-buttons { padding-inline-start: 8.5rem; } }
+@media (max-width: 47.99rem) {
+    .scanx-find-top { grid-template-columns: minmax(0, 1fr) auto; }
+    .scanx-find-head { grid-row: 2; grid-column: 1 / -1; }
+    .scanx-find-body dl > div { grid-template-columns: minmax(0, 1fr); }
+}
+
+.scanx-hint { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .25rem .75rem; padding: .875rem 1rem; }
+.scanx-hint > .scanx-dot { margin-block-start: .4rem; }
+.scanx-hint > a { align-self: center; }
+@media (max-width: 47.99rem) { .scanx-hint > a { grid-column: 2; justify-self: start; } }
+
+.scanx-old, .scanx-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding: .75rem 1rem; }
+.scanx-old > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .75rem; min-inline-size: 0; }
+.scanx-numbers { display: flex; flex-wrap: wrap; gap: .125rem 1rem; font-size: .8125rem; color: var(--scanx-quiet); font-variant-numeric: tabular-nums; }
+.scanx-numbers [data-fresh] { font-weight: 600; color: var(--foreground); }
+.scanx-row > div:first-child { flex: 1 1 16rem; display: grid; gap: .125rem; min-inline-size: 0; max-inline-size: 70ch; }
+
+.scanx-link { display: inline-flex; align-items: center; min-block-size: 2.5rem; font-size: .875rem; color: var(--foreground); text-align: start; text-decoration: underline; text-decoration-color: var(--muted-foreground); text-underline-offset: 3px; cursor: pointer; transition: text-decoration-color 150ms ease-out, transform 150ms ease-out; }
+.scanx-link:hover { text-decoration-color: currentColor; }
+.scanx-link:active { transform: scale(.98); }
+.scanx-link:disabled { opacity: .5; cursor: default; }
+.scanx-page :is(button, a):focus-visible, .scanx-dialog button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.scanx-notice { margin-block-end: 1rem; }
+.scanx-notice-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
+
+.scanx-wordless { display: grid; justify-items: start; gap: 1rem; padding: 2rem 1rem; font-size: .875rem; color: var(--foreground); }
+.scanx-wordless button { min-block-size: 2.5rem; text-transform: none; letter-spacing: normal; }
+
+.scanx-tabs { display: flex; gap: .25rem; overflow-x: auto; border-block-end: 1px solid var(--border); }
+.scanx-tabs button { position: relative; min-block-size: 2.75rem; padding-inline: .875rem; font-size: .875rem; white-space: nowrap; color: var(--scanx-quiet); cursor: pointer; transition: color 150ms ease-out; }
+.scanx-tabs button::after { content: ''; position: absolute; inset-inline: .625rem; inset-block-end: 0; block-size: 2px; border-radius: 1px; background: var(--primary); opacity: 0; transform: scaleX(.6); transition: opacity 160ms ease-out, transform 160ms ease-out; }
+.scanx-tabs button:hover, .scanx-tabs button[aria-selected='true'] { color: var(--foreground); }
+.scanx-tabs button[aria-selected='true']::after { opacity: 1; transform: none; }
+.scanx-tabs button:focus-visible { outline-offset: -2px; }
+
+.scanx-sums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: .625rem; background: var(--card); }
+.scanx-sums > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .125rem; padding: .875rem 1rem; }
+.scanx-sums > div + div { border-inline-start: 1px solid var(--border); }
+.scanx-sums dt { font-size: .8125rem; color: var(--scanx-quiet); }
+.scanx-sums dd { font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 47.99rem) {
+    .scanx-sums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .scanx-sums > div:nth-child(3) { border-inline-start: 0; }
+    .scanx-sums > div:nth-child(n + 3) { border-block-start: 1px solid var(--border); }
+}
+.scanx-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.scanx-search { flex: 1 1 14rem; }
+.scanx-only { flex: 0 1 12rem; }
+.scanx-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; }
+.scanx-server { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto; align-items: center; gap: .25rem 1.5rem; padding: .625rem 1rem; }
+.scanx-server-who { display: grid; }
+.scanx-server-who .scanx-link { min-block-size: 1.75rem; }
+.scanx-server-what { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+.scanx-server-not { grid-column: 1 / -1; }
+@media (max-width: 63.99rem) { .scanx-server { grid-template-columns: minmax(0, 1fr); } }
+@media (pointer: coarse), (max-width: 47.99rem) { .scanx-server-who .scanx-link { min-block-size: 2.5rem; } }
+
+.scanx-dialog { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.scanx-shown { max-block-size: 60vh; overflow-y: auto; padding-inline-end: .25rem; }
+.scanx-form { gap: 1rem; max-block-size: 65vh; overflow-y: auto; padding: .25rem; }
+.scanx-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+.scanx-field > label { font-size: .875rem; font-weight: 500; color: var(--foreground); }
+.scanx-check { display: flex; align-items: center; gap: .625rem; min-block-size: 2.5rem; color: var(--foreground); cursor: pointer; }
+.scanx-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; inline-size: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+    .scanx-page *, .scanx-panel, .scanx-section, .scanx-state, .scanx-find-more, .scanx-dialog * { animation: none; transition: none; }
+}
