@@ -2,6 +2,8 @@
 
 Says early when something harmful lies on a game server, how sure that is, and what to do about it.
 
+Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/byteprinthq): extensions and a new look for Pterodactyl v2.
+
 ![The page Security of a server with three finds](art/page.webp)
 
 ## What you get
@@ -201,11 +203,14 @@ A check that is running while the extension is switched off or removed ends quie
 
 `tests/unit.php`, `tests/panel.php`, `tests/blind.php` (a node that went blind) and `tests/honest.php` say in their first lines how they are run.
 
-By Zrzur.
+## Made by Zrzur
+
+This is part of [Byteprint](https://github.com/byteprinthq), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
+Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zrzur).
 
 ## Licence
 
-[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 Zrzur. In plain words (the licence itself is what counts):
+[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 [Zrzur](https://zrzur.com). In plain words (the licence itself is what counts):
 
 - You may use it for free, also on a panel you earn money with.
 - You may read the code, change it for yourself, and send changes back.
