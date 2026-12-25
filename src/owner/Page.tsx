@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { PageContentBlock, PageHeading } from '@pterodactyl/sdk';
 import { Wordless } from '../Wordless';
 import { useWords } from '../words';
@@ -6,6 +5,7 @@ import Harmless from './Harmless';
 import History from './History';
 import Rules from './Rules';
 import Servers from './Servers';
+import { useAddress } from '../step';
 
 const tabs = { servers: Servers, rules: Rules, fine: Harmless, history: History };
 type Tab = keyof typeof tabs;
@@ -13,7 +13,8 @@ const names = Object.keys(tabs) as Tab[];
 
 export default function Page() {
     const { t, dir, speaks } = useWords();
-    const [tab, setTab] = useState<Tab>('servers');
+    const [asked, setTab] = useAddress('tab');
+    const tab = names.find((one) => one === asked) ?? 'servers';
     const Now = tabs[tab];
     if (!speaks) return <Wordless />;
     return (
@@ -35,7 +36,7 @@ export default function Page() {
                                 const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
                                 if (!step) return;
                                 const next = names[(names.indexOf(tab) + (dir === 'rtl' ? -step : step) + names.length) % names.length] ?? tab;
-                                setTab(next);
+                                setTab(next, true);
                                 document.getElementById(`scanx-tab-${next}`)?.focus();
                             }}
                         >

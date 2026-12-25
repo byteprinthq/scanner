@@ -138,15 +138,16 @@ function Form({ title, fields, ready, pending, failure, save, onClose, children 
     const { t, dir, problem } = useWords();
     const id = useId();
     const form = useRef<HTMLFormElement>(null);
+    const [typed, setTyped] = useState(false);
     const wrong = wrongFields(failure);
     useEffect(() => {
         if (failure) (form.current?.querySelector<HTMLElement>('[aria-invalid]') ?? form.current?.querySelector('.scanx-refused'))?.scrollIntoView({ block: 'center' });
         if (failure) form.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus();
     }, [failure]);
     return (
-        <Dialog open onClose={onClose} title={<span className='scanx-heading'>{title}</span>}>
+        <Dialog open onClose={onClose} title={<span className='scanx-heading'>{title}</span>} preventExternalClose={typed}>
             <Wrong value={wrong}>
-                <form ref={form} id={id} noValidate autoComplete='off' className='scanx-dialog scanx-form' dir={dir} onSubmit={(event) => (event.preventDefault(), event.stopPropagation(), ready && !pending && save())}>
+                <form ref={form} id={id} noValidate autoComplete='off' className='scanx-dialog scanx-form' dir={dir} onInput={() => setTyped(true)} onSubmit={(event) => (event.preventDefault(), event.stopPropagation(), ready && !pending && save())}>
                     {children}
                     {!!failure && !fields.some((one) => wrong[one]) && <p className='scanx-refused' role='alert'>{problem(failure)}</p>}
                 </form>

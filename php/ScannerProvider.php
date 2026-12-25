@@ -26,7 +26,10 @@ final class ScannerProvider extends ExtensionProvider
         $say = fn (string $key): string => (string) trans("ext-scanner::settings.$key");
         $this->registerPermissions($say('rights'), ['view' => $say('right_view'), 'scan' => $say('right_scan'), 'act' => $say('right_act')]);
         $this->registerSettings(new ExtensionSettingsDefinition($this->settings(), Options::form()));
-        $this->registerApiRoutes();
+        // Only for our own addresses: routes nobody asks for make every page of the panel slower.
+        if (OwnRoutes::needed($this->id())) {
+            $this->registerApiRoutes();
+        }
         // The menu of every server asks this: it goes along with the panel's own answer.
         Along::with($this->id(), ServerController::counts(...));
         $this->registerCommands([BringBackCommand::class]);

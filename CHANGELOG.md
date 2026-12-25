@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Each tab has its own address: the browser's back button goes one tab back, and a reload stays where one was.
+- What was typed into a rule or a list is no longer lost by the Escape key or a press beside the window.
+- Every page of the panel starts faster: the addresses of Scanner are only read when somebody asks for them
+
 ## 1.0.1
 
 - The profiler Paper itself brings (spark) is only a note, not a likely find: by its place and every byte of it. Another file under the same name is found as before
