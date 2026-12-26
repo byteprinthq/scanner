@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+- Quieter in the background: while no node has the program yet, Scanner runs nothing at all on the schedule of the panel
+- Everything that asks a node or an address outside runs in the queue of the panel, no longer inside its schedule: what is slow holds up no schedule of a server
+- A node that does not answer is left alone for five minutes, and what waits for it is kept
+- A look or a mail that fails no longer keeps the others of the same minute waiting
+
 ## 1.0.2
 
 - Each tab has its own address: the browser's back button goes one tab back, and a reload stays where one was.

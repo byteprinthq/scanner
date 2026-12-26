@@ -137,11 +137,16 @@ final class Lists
         }
     }
 
-    /** Once a day. */
+    public static function waits(): bool
+    {
+        return (bool) rescue(fn (): bool => DB::table('scanner_lists')->where('on', true)->whereNotNull('address')->exists(), false);
+    }
+
+    /** Once a day. Each address is asked in the queue: one that is slow holds up nothing on the schedule. */
     public static function renew(): void
     {
         foreach (DB::table('scanner_lists')->where('on', true)->whereNotNull('address')->pluck('id') as $id) {
-            self::fetch((int) $id);
+            Round::dispatch('list', (int) $id);
         }
     }
 }

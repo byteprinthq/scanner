@@ -8,7 +8,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Node\Link;
 use Node\Program;
+use Pterodactyl\Models\Node;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
 use Scanner\Models\Find;
@@ -72,29 +74,65 @@ final class Plan
         }
     }
 
-    /** Every minute. */
-    public static function tick(): void
+    /**
+     * Asked before anything runs: without the program on a node nothing can be looked at, so there is nothing to do. Looks that are
+     * still open are brought to an end all the same.
+     */
+    public static function waits(): bool
     {
+        return (bool) rescue(function (): bool {
+            if (Node::query()->get()->contains(fn (Node $node): bool => (new Link($node))->isMade()) || Look::query()->whereIn('status', Look::OPEN)->exists()) {
+                return true;
+            }
+            // What changes meanwhile is not looked at later, as before: there was no program for it then.
+            Cache::forget('scanner:read');
+
+            return false;
+        }, false);
+    }
+
+    /** Whether there is a history that could get old. */
+    public static function keeps(): bool
+    {
+        return (bool) rescue(fn (): bool => Look::query()->exists() || Find::query()->exists(), false);
+    }
+
+    /** Every minute, in the queue. After $until no further node is asked: what is left waits for the next minute. */
+    public static function tick(?float $until = null): void
+    {
+        $until ??= INF;
         Options::fresh();
         rescue(self::changes(...));
-        rescue(self::start(...));
-        rescue(self::night(...));
+        rescue(fn () => self::start($until));
+        rescue(fn () => self::night($until));
         // A worker that was stopped in the middle left these behind.
-        Look::query()->where('status', 'running')->where('touched_at', '<', now()->subMinutes(5))->each(function (Look $look): void {
-            $look->update(['touched_at' => now(), 'tries' => $look->tries + 1]);
-            if ($look->tries <= 5) {
-                Work::later($look);
-
-                return;
-            }
-            $look->update(['status' => 'failed', 'problem' => 'failed', 'ended_at' => now()]);
-            Proof::remove($look);
-        });
+        rescue(fn () => self::stale($until));
         foreach (Look::query()->where('status', 'waiting')->distinct()->pluck('node_id') as $node) {
             // A server that moved to another node meanwhile is looked at there.
-            self::next((int) $node);
+            rescue(fn () => self::next((int) $node));
         }
         rescue(Tell::people(...));
+    }
+
+    /** A worker that was stopped in the middle left these behind. */
+    private static function stale(float $until = INF): void
+    {
+        Look::query()->where('status', 'running')->where('touched_at', '<', now()->subMinutes(5))->each(function (Look $look) use ($until): void {
+            rescue(function () use ($look, $until): void {
+                // Giving one up asks its node. Later, when there is no time left or the node does not answer.
+                if ($look->tries >= 5 && (microtime(true) > $until || Round::leftOut($look->node_id))) {
+                    return;
+                }
+                $look->update(['touched_at' => now(), 'tries' => $look->tries + 1]);
+                if ($look->tries <= 5) {
+                    Work::later($look);
+
+                    return;
+                }
+                $look->update(['status' => 'failed', 'problem' => 'failed', 'ended_at' => now()]);
+                Proof::remove($look);
+            });
+        });
     }
 
     /** Files that were changed through the panel, over SFTP or by another extension: all of them write it down. */
@@ -123,9 +161,15 @@ final class Plan
         }
     }
 
-    private static function start(): void
+    private static function start(float $until = INF): void
     {
-        foreach (DB::table('scanner_servers')->where('due_at', '<=', now())->orderBy('due_at')->limit(200)->get() as $one) {
+        // Servers of a node that does not answer keep their wish, and do not stand in the way of the others.
+        $silent = Node::query()->pluck('id')->filter(fn (int $node): bool => Round::leftOut($node));
+        $due = DB::table('scanner_servers')->where('due_at', '<=', now())->when($silent->isNotEmpty(), fn ($query) => $query->whereNotIn('server_id', Server::query()->whereIn('node_id', $silent)->select('id')));
+        foreach ($due->orderBy('due_at')->limit(200)->get() as $one) {
+            if (microtime(true) > $until) {
+                return;
+            }
             $server = Server::query()->with('node')->find($one->server_id);
             // Closed by the extension Plans: nothing new starts, and the wish is forgotten.
             if ($server !== null && ! Allowed::open($server)) {
@@ -133,9 +177,13 @@ final class Plan
 
                 continue;
             }
-            if ($server === null || ! self::can($server) || Look::query()->where('server_id', $one->server_id)->where('status', 'running')->exists()) {
+            $why = $server === null || Round::leftOut($server->node_id) ? null : self::whyNot($server);
+            if ($server !== null && (Round::leftOut($server->node_id) || $why === 'silent')) {
+                continue;
+            }
+            if ($server === null || $why !== null || Look::query()->where('server_id', $one->server_id)->where('status', 'running')->exists()) {
                 // Busy now: right after this look the changes since are looked at.
-                $server !== null && ! self::can($server) && self::due((int) $one->server_id, null, null);
+                $why !== null && self::due((int) $one->server_id, null, null);
 
                 continue;
             }
@@ -145,7 +193,21 @@ final class Plan
 
     public static function can(Server $server): bool
     {
-        return $server->status === null && $server->transfer === null && Program::of($server)->can('scan');
+        return self::whyNot($server) === null;
+    }
+
+    /** May ask the node, and remembers one that does not answer. */
+    private static function whyNot(Server $server): ?string
+    {
+        if ($server->status !== null || $server->transfer !== null) {
+            return 'server';
+        }
+        $why = Program::of($server)->whyNot('scan');
+        if ($why === 'silent') {
+            Round::leaveOut($server->node_id);
+        }
+
+        return $why;
     }
 
     public static function isNight(CarbonImmutable $now): bool
@@ -156,7 +218,7 @@ final class Plan
     }
 
     /** One server for each free place on a node, the one that waited longest first. */
-    private static function night(): void
+    private static function night(float $until = INF): void
     {
         if (! Options::get('night') || ! self::isNight(now()->toImmutable())) {
             return;
@@ -170,8 +232,11 @@ final class Plan
         foreach ($all->groupBy('node_id') as $node => $servers) {
             $free = (int) Options::get('at_once') - (int) ($busy[$node] ?? 0);
             foreach ($servers as $server) {
-                if ($free < 1) {
+                if ($free < 1 || Round::leftOut((int) $node)) {
                     break;
+                }
+                if (microtime(true) > $until) {
+                    return;
                 }
                 if (Allowed::open($server) && self::can($server)) {
                     $whole = $server->whole_at === null || CarbonImmutable::parse($server->whole_at)->lt(now()->subDays((int) Options::get('whole_days')));

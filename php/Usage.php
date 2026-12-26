@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Scanner;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Pterodactyl\Models\Node;
 use Pterodactyl\Models\Server;
@@ -17,20 +18,31 @@ final class Usage
     /** Percent of what the server may use. Without a limit, one whole core. */
     private const int BUSY = 85;
 
-    /** Seconds one round may spend on asking games. */
-    private const int PATIENCE = 40;
+    /** Where a round that ran out of time goes on. */
+    private const string NEXT = 'scanner:use:next';
 
-    public static function look(): void
+    public static function look(?float $until = null): void
     {
+        $until ??= INF;
         Options::fresh();
         if (in_array('busy', Options::off(), true)) {
             return;
         }
-        $until = microtime(true) + self::PATIENCE;
-        foreach (Node::query()->whereHas('servers')->get() as $node) {
+        $from = (int) Cache::pull(self::NEXT, 0);
+        foreach (Node::query()->whereHas('servers')->where('id', '>=', $from)->orderBy('id')->get() as $node) {
+            if (microtime(true) > $until) {
+                Cache::put(self::NEXT, $node->id, 3600);
+
+                return;
+            }
+            if (Round::leftOut($node->id)) {
+                continue;
+            }
             try {
                 $answer = (array) DaemonConnection::forNode($node)->request('GET', '/api/servers')->json();
             } catch (Throwable) {
+                Round::leaveOut($node->id);
+
                 continue;
             }
             $use = [];

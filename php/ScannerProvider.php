@@ -48,10 +48,11 @@ final class ScannerProvider extends ExtensionProvider
             }
         });
         $this->registerSchedule(function (Schedule $schedule): void {
-            $schedule->call(Plan::tick(...))->everyMinute()->name('scanner:plan')->withoutOverlapping(5);
-            $schedule->call(Usage::look(...))->everyTenMinutes()->name('scanner:use')->withoutOverlapping(9);
-            $schedule->call(Lists::renew(...))->dailyAt('01:20')->name('scanner:lists')->withoutOverlapping(60);
-            $schedule->call(Plan::tidy(...))->dailyAt('04:35')->name('scanner:tidy')->withoutOverlapping(60);
+            // Each job asks one small question first: a panel that does not use Scanner runs nothing.
+            $schedule->call(fn () => Round::dispatch('tick'))->everyMinute()->name('scanner:plan')->withoutOverlapping(5)->when(Plan::waits(...));
+            $schedule->call(fn () => Round::dispatch('use'))->everyTenMinutes()->name('scanner:use')->withoutOverlapping(9)->when(Plan::waits(...));
+            $schedule->call(Lists::renew(...))->dailyAt('01:20')->name('scanner:lists')->withoutOverlapping(60)->when(Lists::waits(...));
+            $schedule->call(Plan::tidy(...))->dailyAt('04:35')->name('scanner:tidy')->withoutOverlapping(60)->when(Plan::keeps(...));
         });
     }
 }

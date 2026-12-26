@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # run.sh <panel> [part ...]: every test of Scanner on a test panel with the extension installed (byteprint-all, byteprint-live1 ...).
-# Takes away only what it made. Parts: unit plans zrzur big panel blind bot.
+# Takes away only what it made. Parts: unit quiet plans zrzur big panel blind bot.
 # All of them can take longer than one turn of 20 minutes: give the parts in two calls then. Never point it at a panel people use.
 set -u; cd "$(dirname "$0")"; export MSYS_NO_PATHCONV=1
 panel=${1:?which panel, e.g. byteprint-all}; shift; box=$panel-panel-1
-parts=${*:-unit plans zrzur big panel blind bot}
+parts=${*:-unit quiet plans zrzur big panel blind bot}
 dir=/tmp/scanner-run$$-$RANDOM
 bad=0
 say() { echo "$*"; }
@@ -31,7 +31,7 @@ told() { # <part> <code> <output>
 }
 for part in $parts; do
     case $part in
-        unit | plans | zrzur | big) out=$(inside 600 "tests/$part.php"); told $part $? "$out" ;;
+        unit | quiet | plans | zrzur | big) out=$(inside 600 "tests/$part.php"); told $part $? "$out" ;;
         panel | blind) out=$(inside 1100 "tests/$part.php"); told $part $? "$out" ;;
         bot)
             if docker exec "$box" test -f /app/extensions/zrzurbot/php/Prefs.php; then out=$(inside 600 tests/bot.php); told bot $? "$out"

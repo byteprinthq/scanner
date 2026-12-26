@@ -138,7 +138,7 @@ aside, and administrators can still check the server from the administration. Wi
 
 You need Pterodactyl v2, [byp](https://github.com/byteprinthq/byteprint) and the extension [Node](https://github.com/byteprinthq/node) with its program on each
 node. Without byp: take the `.byp` file from the newest release, rename it to `.pteroext` and upload it under Admin, Extensions. The queue worker and the
-scheduler (cron) of the panel have to run, as Pterodactyl asks for anyway. If ClamAV is installed on a node, its finds are shown too.
+scheduler (cron) of the panel have to run, as Pterodactyl asks for anyway. If ClamAV is installed on a node, its finds are shown too. While no node has the program yet, Scanner runs nothing on the schedule.
 
 ## Settings
 
